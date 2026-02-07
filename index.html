@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Piket KM</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Jadwal Piket KM</h1>
+      <div class="subtitle">Kebersihan sebagian dari Iman</div>
+    </header>
+
+    <!-- Dashboard Info -->
+    <div class="dashboard-card">
+      <div class="group-info">
+        <h2 id="weeks-group-name">Memuat...</h2>
+        <div id="leader-controls" class="hidden" style="margin-top: 4px;">
+          <button id="btn-show-token" class="btn btn-sm"
+            style="background-color: #f59e0b; color: white; padding: 4px 8px; font-size: 0.75rem;">🔑 Lihat
+            Token</button>
+        </div>
+        <div class="deadline-text">
+          <span style="flex-shrink: 0; margin-top: 2px;">📅</span>
+          <span id="deadline-text">Batas Waktu: ...</span>
+        </div>
+      </div>
+      <div class="timer-box" id="timer">--:--:--</div>
+    </div>
+
+    <!-- Member List -->
+    <div id="member-list" class="member-list">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Nasehat -->
+    <div class="nasehat-box">
+      <div class="quote-text">"Sesungguhnya Allah itu indah dan mencintai keindahan." (HR. Muslim)</div>
+      <div style="font-size: 0.9rem; opacity: 0.95; margin-top: 10px; font-weight: 500; color: #ecfdf5;">
+        ⚠️ Jaga Amanah! Laksanakan tugas piket ini dengan sebaik-baiknya. <br>
+        Kebersihan tempat ini adalah tanggung jawab kita bersama.
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-title">Login Anggota</h2>
+      <p id="modal-subtitle">Silakan pilih nama Anda untuk masuk.</p>
+
+      <div class="form-group">
+        <label>Nama Anggota</label>
+        <select id="modal-user-select" class="auth-select">
+          <!-- Options injected by JS -->
+        </select>
+      </div>
+
+      <div class="form-group hidden" id="password-group">
+        <label id="password-label">Kata Sandi</label>
+        <input type="password" id="modal-password" placeholder="Masukkan sandi..." class="auth-input">
+        <small id="password-hint" class="hidden">Buat sandi baru untuk mengamankan akun Anda.</small>
+        <div style="text-align: right; margin-top: 5px;">
+          <a href="#" id="link-forgot-password" class="text-sm text-primary">Lupa Sandi?</a>
+        </div>
+      </div>
+
+      <!-- NEW: Token Reset Group -->
+      <div id="token-group" class="form-group hidden">
+        <label>Token Reset Harian</label>
+        <div class="alert alert-info text-sm"
+          style="background: #e0f2fe; color: #0284c7; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 8px;">
+          Silakan minta <b>Token Hari Ini</b> kepada Ketua Kelompok Anda.
+        </div>
+        <input type="text" id="modal-token" placeholder="Masukkan 6 digit token" maxlength="6" class="auth-input"
+          style="text-align: center; letter-spacing: 3px; font-weight: bold;">
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-cancel" class="btn btn-secondary">Batal</button>
+        <button id="btn-confirm" class="btn btn-primary" disabled>Lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT MODAL -->
+  <div id="alert-modal" class="modal hidden" style="z-index: 3000;">
+    <div class="modal-content" style="text-align: center; max-width: 320px;">
+      <div id="alert-icon" style="font-size: 3rem; margin-bottom: 10px;">✨</div>
+      <h2 id="alert-title">Judul</h2>
+      <p id="alert-message" style="margin-bottom: 20px; color: #4b5563;">Pesan...</p>
+      <button id="btn-alert-ok" class="btn btn-primary">OK</button>
+    </div>
+  </div>
+
+  <!-- FLOATING LOGIN BUTTON (If not logged in) -->
+  <div id="floating-auth-bar" class="auth-bar">
+    <span id="current-user-display">Belum Login</span>
+    <button id="btn-auth-action" class="btn btn-primary btn-sm">Masuk</button>
+  </div>
+
+  <!-- FIREBASE SDK & CONFIG -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBEzlipNZ3lwoMErNUhnWrhVshJwaMSM60",
+      authDomain: "piket-km.firebaseapp.com",
+      projectId: "piket-km",
+      storageBucket: "piket-km.firebasestorage.app",
+      messagingSenderId: "577870027311",
+      appId: "1:577870027311:web:df36423fc27499fe4704da",
+      measurementId: "G-FS8PSZM2Q6"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    // Make DB available globally for script.js
+    window.db = db;
+    // Also export needed Firestore functions globally for vanilla JS usage
+    // We need to dinamically import them in script.js OR attach them to window here
+    import {
+      collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query
+    } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    window.Firestore = {
+      collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query
+    };
+
+    console.log("Firebase Initialized!");
+  </script>
+
+  <script src="data.js"></script>
+  <!-- Use defer or module to wait for Firebase -->
+  <script type="module" src="script.js"></script>
+</body>
+
+</html>
